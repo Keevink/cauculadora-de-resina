@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Calculadora de Resina Epóxi</title>
+<style>
+  /* ============================================================
+     BLOCO DE CONFIGURAÇÃO — troque estes valores livremente.
+     Ver também o objeto CONFIG e SISTEMAS_RESINA no <script> abaixo.
+     ============================================================ */
+  :root{
+    --accent: #b5651d;      /* cor de destaque */
+    --accent-dark: #8f4e15;
+    --bg: #f6f1ea;
+    --card: #ffffff;
+    --text: #201a14;
+    --muted: #5c4a36;
+    --border: #ddd2c2;
+    --ok: #1b7a3d;
+    --danger: #a3321f;
+    color-scheme: light;
+  }
+
+  *{ box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+  html, body{ overflow-x: hidden; }
+  html{ background: var(--bg); }
+
+  body{
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .container{
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px;
+    padding-bottom: 130px;
+  }
+
+  header.topo{ padding: 4px 0 12px; }
+  header.topo .marca{ font-size: 14px; color: var(--muted); font-weight: 600; margin: 0 0 4px; }
+  header.topo h1{ font-size: 22px; margin: 0 0 6px; }
+  header.topo p{ margin: 0; color: var(--muted); font-size: 16px; }
+
+  section.bloco{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  section.bloco h2{ font-size: 19px; margin: 0 0 14px; }
+  section.bloco h2 .num{ color: var(--accent); }
+
+  .field{ margin-bottom: 16px; }
+  .field:last-child{ margin-bottom: 0; }
+
+  label{ display: block; font-weight: 600; margin-bottom: 6px; font-size: 16px; }
+
+  input[type="text"], input[type="number"], select{
+    width: 100%;
+    min-height: 52px;
+    font-size: 16px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+  }
+  input:focus, select:focus{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  input[type="range"]{ width: 100%; min-height: 44px; accent-color: var(--accent); }
+
+  .ajuda{ font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+
+  .grid2{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .atalho-btn{
+    min-height: 52px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  .atalho-btn.ativo{
+    border-color: var(--accent);
+    background: #fbeee0;
+    color: var(--accent-dark);
+  }
+  .atalho-legenda{ font-size: 14px; color: var(--muted); margin: -4px 0 10px; }
+
+  .toggle-label{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .toggle-label input[type="checkbox"]{ width: 24px; height: 24px; flex-shrink: 0; }
+  .sub-field{ margin-top: 10px; padding-left: 4px; }
+
+  .info-box{
+    background: #fbf6ee;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .info-box p{ margin: 0 0 6px; font-size: 16px; }
+  .info-box p:last-of-type{ margin-bottom: 0; }
+
+  .aviso{
+    font-size: 16px;
+    color: var(--muted);
+    font-style: italic;
+    margin: 6px 0 0;
+    line-height: 1.5;
+  }
+
+  .extra-row{
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 52px;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .extra-row input{ min-height: 52px; }
+  .extra-remover{
+    min-width: 52px;
+    min-height: 52px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    font-size: 20px;
+    color: var(--danger);
+    cursor: pointer;
+  }
+
+  .btn-secondary{
+    width: 100%;
+    min-height: 52px;
+    border: 1.5px dashed var(--accent);
+    background: #fff;
+    color: var(--accent-dark);
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .btn-primary{
+    width: 100%;
+    min-height: 56px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 18px 0 10px;
+  }
+  .btn-primary.copiado{ background: var(--ok); }
+
+  .resultado-bloco{ border-color: var(--accent); }
+  .resultado-principal{
+    font-size: clamp(28px, 8vw, 34px);
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0 0 14px;
+    color: var(--accent-dark);
+  }
+  #resMistura, #resCamadas{ font-size: 16px; margin: 0 0 12px; }
+  .resultado-custo{ font-size: 20px; font-weight: 800; margin: 14px 0 2px; }
+  #resCustoDetalhe{ font-size: 16px; color: var(--muted); margin: 0 0 14px; }
+  #resLucro{ font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  #resMargemAlvo{ font-size: 16px; color: var(--muted); margin: 0 0 4px; }
+  .rodape-aviso{ margin-top: 10px; }
+
+  .sticky-bar{
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 -2px 12px rgba(0,0,0,.18);
+    z-index: 50;
+    transition: transform .2s ease, opacity .2s ease;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sticky-bar.escondida{ transform: translateY(120%); opacity: 0; pointer-events: none; }
+  .sticky-btn{
+    width: 100%;
+    background: none;
+    border: none;
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .sticky-btn .rotulo{ font-size: 14px; opacity: .9; }
+  .sticky-btn .numero{ font-size: 24px; font-weight: 800; }
+
+  footer.rodape{
+    text-align: center;
+    padding: 10px 0 4px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  footer.rodape a{
+    display: inline-block;
+    margin-top: 10px;
+    min-height: 44px;
+    line-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px){
+    .container{ padding-top: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <header class="topo">
+    <p class="marca" id="marcaNegocio"></p>
+    <h1>Calculadora de resina epóxi</h1>
+    <p>Descubra quanto comprar, como misturar e quanto cobrar pela sua mesa.</p>
+  </header>
+
+  <!-- BLOCO 1 — A PEÇA -->
+  <section class="bloco">
+    <h2><span class="num">1.</span> Sua peça</h2>
+
+    <div class="field">
+      <label>Medidas prontas (toque pra preencher)</label>
+      <div class="grid2" id="atalhosContainer"></div>
+      <p class="atalho-legenda">São medidas típicas de projeto. Ajuste como quiser depois.</p>
+    </div>
+
+    <div class="field">
+      <label for="comprimento">Comprimento do vão de resina (cm)</label>
+      <input type="text" inputmode="decimal" id="comprimento" placeholder="ex: 180">
+    </div>
+    <div class="field">
+      <label for="largura">Largura do vão (cm)</label>
+      <input type="text" inputmode="decimal" id="largura" placeholder="ex: 18">
+    </div>
+    <div class="field">
+      <label for="profundidade">Profundidade / espessura da resina (cm)</label>
+      <input type="text" inputmode="decimal" id="profundidade" placeholder="ex: 5">
+    </div>
+
+    <div class="field toggle-field">
+      <label class="toggle-label" for="rusticoCheck">
+        <input type="checkbox" id="rusticoCheck">
+        <span>A madeira é muito rústica, com buraco ou trinca?</span>
+      </label>
+      <div id="pctRusticoWrap" class="sub-field" style="display:none;">
+        <label for="pctRustico">Quanto a mais calcular (%)</label>
+        <input type="text" inputmode="decimal" id="pctRustico" value="10">
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCO 2 — A RESINA -->
+  <section class="bloco">
+    <h2><span class="num">2.</span> Sua resina</h2>
+
+    <div class="field">
+      <label for="sistemaSelect">Sistema de resina</label>
+      <select id="sistemaSelect">
+        <option value="baixa" selected>Baixa/média viscosidade + catalisador comum</option>
+        <option value="altaA">Alta espessura tipo A</option>
+        <option value="altaB">Alta espessura tipo B</option>
+        <option value="altaC">Alta espessura tipo C</option>
+        <option value="outra">Outra / a minha é diferente</option>
+      </select>
+    </div>
+
+    <div id="infoBox" class="info-box">
+      <p>Proporção: 100 : <strong id="infoP">50</strong> (em peso)</p>
+      <p>Espessura máxima por camada: <strong id="infoEsp">5</strong> mm</p>
+      <p>Espera entre camadas: <strong id="infoHoras">12</strong> h</p>
+      <p class="aviso">Confira a proporção na embalagem do seu produto. Cada fabricante tem a sua.</p>
+      <p class="aviso">Passar da espessura máxima esquenta a resina e pode trincar a peça.</p>
+    </div>
+
+    <div id="manualBox" class="info-box" style="display:none;">
+      <div class="field">
+        <label for="pManual">Proporção — partes de endurecedor pra cada 100 de resina</label>
+        <input type="text" inputmode="decimal" id="pManual" placeholder="ex: 50">
+      </div>
+      <div class="field">
+        <label for="espManual">Espessura máxima por camada (mm)</label>
+        <input type="text" inputmode="decimal" id="espManual" placeholder="ex: 5">
+      </div>
+      <div class="field">
+        <label for="horasManual">Espera entre camadas (horas)</label>
+        <input type="text" inputmode="decimal" id="horasManual" placeholder="ex: 12">
+      </div>
+      <p class="aviso">Confira esses três números na embalagem do seu produto.</p>
+    </div>
+
+    <div class="field">
+      <label for="densidade">Densidade da resina (g/cm³)</label>
+      <input type="text" inputmode="decimal" id="densidade" value="1.10">
+      <p class="ajuda">Padrão de 1,10. Se souber a densidade certa da sua marca, troque aqui.</p>
+    </div>
+
+    <div class="field">
+      <label for="precoKg">Preço do kit por kg (R$)</label>
+      <input type="text" inputmode="decimal" id="precoKg" placeholder="ex: 100,00">
+    </div>
+  </section>
+
+  <!-- BLOCO 3 — CUSTO E LUCRO -->
+  <section class="bloco">
+    <h2><span class="num">3.</span> Custo e lucro</h2>
+
+    <div class="field">
+      <label for="custoMadeira">Custo da madeira (R$)</label>
+      <input type="text" inputmode="decimal" id="custoMadeira" placeholder="0,00">
+    </div>
+
+    <div class="field">
+      <label>Materiais extras</label>
+      <div id="extrasList"></div>
+      <button type="button" id="btnAddExtra" class="btn-secondary">+ Adicionar material</button>
+    </div>
+
+    <div class="field">
+      <label for="horasTrabalho">Horas de trabalho (opcional)</label>
+      <input type="text" inputmode="decimal" id="horasTrabalho" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="valorHora">Valor da sua hora (R$)</label>
+      <input type="text" inputmode="decimal" id="valorHora" placeholder="0,00">
+    </div>
+    <div class="field">
+      <label for="precoVenda">Preço de venda (R$)</label>
+      <input type="text" inputmode="decimal" id="precoVenda" placeholder="0,00">
+    </div>
+    <div class="field">
+      <label for="margemAlvo">Margem alvo pro cálculo do preço mínimo: <span id="margemAlvoValor">40</span>%</label>
+      <input type="range" id="margemAlvo" min="5" max="80" step="1" value="40">
+    </div>
+  </section>
+
+  <!-- RESULTADO COMPLETO -->
+  <section id="resultadoCompleto" class="bloco resultado-bloco">
+    <h2>Resultado</h2>
+    <p class="resultado-principal" id="resPrincipal">Compre 0,0 kg de resina.</p>
+    <p id="resMistura"></p>
+    <p id="resCamadas"></p>
+    <p class="resultado-custo" id="resCustoTotal"></p>
+    <p id="resCustoDetalhe"></p>
+    <p id="resLucro"></p>
+    <p id="resMargemAlvo"></p>
+
+    <button type="button" id="btnCopiar" class="btn-primary">Copiar pro WhatsApp</button>
+
+    <p class="aviso rodape-aviso">Os valores são estimativa. Densidade da resina e rendimento variam por fabricante e por temperatura.</p>
+    <p class="aviso rodape-aviso">Trabalhe com máscara e em lugar arejado.</p>
+  </section>
+
+  <footer class="rodape" id="footerContato">
+    <div>Feito pra quem faz mesa de resina.</div>
+  </footer>
+
+</div>
+
+<div class="sticky-bar" id="stickyBar">
+  <button type="button" id="stickyBtn" class="sticky-btn">
+    <span class="rotulo">Compre</span>
+    <span class="numero" id="stickyNumero">0,0 kg</span>
+    <span class="rotulo">de resina</span>
+  </button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     BLOCO DE CONFIGURAÇÃO — edite aqui.
+     ============================================================ */
+  var CONFIG = {
+    nomeNegocio: "",              // ex: "Marcenaria do Zé" — deixe vazio pra esconder
+    whatsappNumero: "",           // ex: "5511999999999" — deixe vazio pra esconder o botão
+    margemAlvoPadrao: 40,         // % — usado se o campo estiver vazio
+    densidadePadrao: 1.10,        // g/cm3
+    margemSegurancaPct: 10        // % fixo, aplicado por cima da massa calculada (segurança de compra)
+  };
+
+  // Tabela de sistemas de resina: proporção (em massa, 100:p) e espessura máxima por camada.
+  // Pra adicionar um sistema novo, copie uma linha e mude id/nome/p/espMaxMm/horasEntreCamadas.
+  // Esses números são de referência e variam por fabricante — sempre confira na embalagem.
+  var SISTEMAS_RESINA = [
+    { id: "baixa", nome: "Baixa/média viscosidade + catalisador comum", p: 50, espMaxMm: 5,  horasEntreCamadas: 12 },
+    { id: "altaA", nome: "Alta espessura tipo A",                        p: 32, espMaxMm: 35, horasEntreCamadas: 24 },
+    { id: "altaB", nome: "Alta espessura tipo B",                        p: 42, espMaxMm: 70, horasEntreCamadas: 50 },
+    { id: "altaC", nome: "Alta espessura tipo C",                        p: 18, espMaxMm: 30, horasEntreCamadas: 24 }
+  ];
+
+  var ATALHOS_MEDIDA = [
+    { nome: "Mesa de centro", comp: 100, larg: 12, prof: 4 },
+    { nome: "Mesa 1,20 m",    comp: 120, larg: 15, prof: 5 },
+    { nome: "Mesa 1,60 m",    comp: 160, larg: 15, prof: 5 },
+    { nome: "Mesa 1,80 m",    comp: 180, larg: 18, prof: 5, padrao: true },
+    { nome: "Mesa 2,20 m",    comp: 220, larg: 20, prof: 6 },
+    { nome: "Mesa 3,00 m",    comp: 300, larg: 25, prof: 6 }
+  ];
+
+  /* ============================================================
+     Utilidades
+     ============================================================ */
+  function $(id){ return document.getElementById(id); }
+
+  function lerNumeroDeString(s){
+    if(!s) return 0;
+    var v = parseFloat(String(s).replace(/[^\d,.\-]/g,"").replace(",", "."));
+    return isFinite(v) ? v : 0;
+  }
+  function lerNumero(id){
+    var el = $(id);
+    if(!el) return 0;
+    return lerNumeroDeString(el.value);
+  }
+  function brl(v){
+    if(!isFinite(v)) v = 0;
+    return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function kg(v){
+    if(!isFinite(v)) v = 0;
+    // pequeno ajuste pra evitar erro de ponto flutuante em valores como 14.85
+    return (v + 1e-9).toFixed(1).replace(".", ",") + " kg";
+  }
+
+  /* ============================================================
+     Montagem dinâmica: atalhos de medida
+     ============================================================ */
+  var atalhosContainer = $("atalhosContainer");
+  ATALHOS_MEDIDA.forEach(function(a){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "atalho-btn";
+    btn.textContent = a.nome;
+    if(a.padrao) btn.dataset.padrao = "1";
+    btn.addEventListener("click", function(){
+      $("comprimento").value = a.comp;
+      $("largura").value = a.larg;
+      $("profundidade").value = a.prof;
+      Array.prototype.forEach.call(document.querySelectorAll(".atalho-btn"), function(b){ b.classList.remove("ativo"); });
+      btn.classList.add("ativo");
+      recalcular();
+      salvarEstado();
+    });
+    atalhosContainer.appendChild(btn);
+  });
+  ["comprimento","largura","profundidade"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".atalho-btn"), function(b){ b.classList.remove("ativo"); });
+    });
+  });
+
+  /* ============================================================
+     Sistema de resina
+     ============================================================ */
+  var sistemaSelect = $("sistemaSelect");
+  SISTEMAS_RESINA.forEach(function(s){
+    var opt = document.createElement("option");
+    opt.value = s.id;
+    // as opções já existem no HTML pra ficarem na ordem certa; isso é só reforço caso a tabela mude
+  });
+
+  function atualizarSistemaUI(){
+    var id = sistemaSelect.value;
+    if(id === "outra"){
+      $("manualBox").style.display = "block";
+      $("infoBox").style.display = "none";
+    } else {
+      var sistema = SISTEMAS_RESINA.filter(function(s){ return s.id === id; })[0];
+      $("manualBox").style.display = "none";
+      $("infoBox").style.display = "block";
+      if(sistema){
+        $("infoP").textContent = sistema.p;
+        $("infoEsp").textContent = sistema.espMaxMm;
+        $("infoHoras").textContent = sistema.horasEntreCamadas;
+      }
+    }
+    recalcular();
+  }
+  sistemaSelect.addEventListener("change", atualizarSistemaUI);
+
+  function getParametrosSistema(){
+    var id = sistemaSelect.value;
+    if(id === "outra"){
+      return { p: lerNumero("pManual"), espMaxMm: lerNumero("espManual"), horas: lerNumero("horasManual") };
+    }
+    var sistema = SISTEMAS_RESINA.filter(function(s){ return s.id === id; })[0];
+    if(!sistema) return { p: 0, espMaxMm: 0, horas: 0 };
+    return { p: sistema.p, espMaxMm: sistema.espMaxMm, horas: sistema.horasEntreCamadas };
+  }
+
+  /* ============================================================
+     Madeira rústica
+     ============================================================ */
+  $("rusticoCheck").addEventListener("change", function(){
+    var checked = this.checked;
+    $("pctRusticoWrap").style.display = checked ? "block" : "none";
+    if(checked && !$("pctRustico").value) $("pctRustico").value = "10";
+    recalcular();
+  });
+
+  /* ============================================================
+     Extras
+     ============================================================ */
+  var extrasList = $("extrasList");
+  function criarLinhaExtra(nome, valor){
+    var row = document.createElement("div");
+    row.className = "extra-row";
+
+    var inputNome = document.createElement("input");
+    inputNome.type = "text";
+    inputNome.className = "extra-nome";
+    inputNome.placeholder = "Nome do material";
+    inputNome.value = nome || "";
+
+    var inputValor = document.createElement("input");
+    inputValor.type = "text";
+    inputValor.inputMode = "decimal";
+    inputValor.className = "extra-valor";
+    inputValor.placeholder = "R$ 0,00";
+    inputValor.value = valor || "";
+
+    var btnRemover = document.createElement("button");
+    btnRemover.type = "button";
+    btnRemover.className = "extra-remover";
+    btnRemover.textContent = "×";
+    btnRemover.setAttribute("aria-label", "Remover material");
+    btnRemover.addEventListener("click", function(){
+      row.remove();
+      recalcular();
+      salvarEstado();
+    });
+
+    row.appendChild(inputNome);
+    row.appendChild(inputValor);
+    row.appendChild(btnRemover);
+    return row;
+  }
+  function inicializarExtras(){
+    extrasList.innerHTML = "";
+    ["Silicone/vedação", "Lixa e polimento", "Corante/pigmento"].forEach(function(nome){
+      extrasList.appendChild(criarLinhaExtra(nome, ""));
+    });
+  }
+  $("btnAddExtra").addEventListener("click", function(){
+    extrasList.appendChild(criarLinhaExtra("", ""));
+    salvarEstado();
+  });
+  function somarExtras(){
+    var total = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(".extra-valor"), function(el){
+      total += lerNumeroDeString(el.value);
+    });
+    return total;
+  }
+
+  /* ============================================================
+     Margem alvo (slider)
+     ============================================================ */
+  var margemAlvoInput = $("margemAlvo");
+  margemAlvoInput.addEventListener("input", function(){
+    $("margemAlvoValor").textContent = this.value;
+    recalcular();
+  });
+
+  /* ============================================================
+     Cálculo principal
+     ============================================================ */
+  var ultimoResultado = null;
+
+  function recalcular(){
+    var comp = lerNumero("comprimento");
+    var larg = lerNumero("largura");
+    var prof = lerNumero("profundidade");
+    var densidade = lerNumero("densidade") || CONFIG.densidadePadrao;
+
+    var rusticoAtivo = $("rusticoCheck").checked;
+    var pctRustico = rusticoAtivo ? lerNumero("pctRustico") : 0;
+
+    var volume = comp * larg * prof;
+    var massaBruta = volume * densidade;
+    var massaExtra = massaBruta * (pctRustico / 100);
+    var massaTotal = (massaBruta + massaExtra) * (1 + CONFIG.margemSegurancaPct / 100);
+
+    var parametros = getParametrosSistema();
+    var p = parametros.p;
+    var espMaxMm = parametros.espMaxMm;
+    var horas = parametros.horas;
+
+    var resina = p > 0 ? massaTotal / (1 + p / 100) : massaTotal;
+    var endurecedor = massaTotal - resina;
+
+    var profMm = prof * 10;
+    var nCamadas = espMaxMm > 0 ? Math.ceil(profMm / espMaxMm) : 1;
+    if(nCamadas < 1) nCamadas = 1;
+    var diasEspera = (nCamadas - 1) * horas / 24;
+
+    var precoKg = lerNumero("precoKg");
+    var custoResina = (massaTotal / 1000) * precoKg;
+    var custoMadeira = lerNumero("custoMadeira");
+    var extrasTotal = somarExtras();
+    var horasTrabalho = lerNumero("horasTrabalho");
+    var valorHora = lerNumero("valorHora");
+    var custoMaoDeObra = horasTrabalho * valorHora;
+    var custoTotal = custoResina + custoMadeira + extrasTotal + custoMaoDeObra;
+
+    var precoVenda = lerNumero("precoVenda");
+    var lucro = precoVenda - custoTotal;
+    var margemPct = precoVenda > 0 ? (lucro / precoVenda) * 100 : null;
+
+    var margemAlvoPct = lerNumero("margemAlvo") || CONFIG.margemAlvoPadrao;
+    var margemAlvoFrac = margemAlvoPct / 100;
+    var precoParaMargemAlvo = margemAlvoFrac < 1 ? custoTotal / (1 - margemAlvoFrac) : custoTotal;
+
+    // ---- textos ----
+    var linhaCamadas;
+    if(nCamadas <= 1){
+      linhaCamadas = "Vai em 1 camada só. Não precisa esperar entre camadas.";
+    } else {
+      var totalHoras = (nCamadas - 1) * horas;
+      var linhaEspera;
+      if(diasEspera < 1){
+        linhaEspera = "Do começo ao fim: cerca de " + Math.round(totalHoras) + " horas só de espera.";
+      } else {
+        var diasArred = Math.round(diasEspera);
+        linhaEspera = "Do começo ao fim: cerca de " + diasArred + (diasArred === 1 ? " dia" : " dias") + " só de espera.";
+      }
+      linhaCamadas = "Vai em " + nCamadas + " camadas. Espere " + horas + " horas entre uma e outra. " + linhaEspera;
+    }
+
+    var partesCusto = ["Resina " + brl(custoResina), "Madeira " + brl(custoMadeira)];
+    if(extrasTotal > 0) partesCusto.push("Extras " + brl(extrasTotal));
+    if(custoMaoDeObra > 0) partesCusto.push("Mão de obra " + brl(custoMaoDeObra));
+    var linhaCustoDetalhe = partesCusto.join(" · ");
+
+    var linhaLucro;
+    if(precoVenda > 0){
+      linhaLucro = "Vendendo por " + brl(precoVenda) + " você lucra " + brl(lucro) + " — margem de " + margemPct.toFixed(0) + "%.";
+    } else {
+      linhaLucro = "Digite o preço de venda pra ver seu lucro.";
+    }
+    var linhaMargemAlvo = "Pra fechar " + Math.round(margemAlvoPct) + "% de margem, o mínimo seria " + brl(precoParaMargemAlvo) + ".";
+
+    // ---- render ----
+    $("resPrincipal").textContent = "Compre " + kg(massaTotal / 1000) + " de resina. Não precisa comprar mais que isso.";
+    $("resMistura").textContent = "Na hora de misturar: " + kg(resina / 1000) + " de resina para " + kg(endurecedor / 1000) + " de endurecedor. (proporção 100:" + p + ", em peso — confira na sua embalagem)";
+    $("resCamadas").textContent = linhaCamadas;
+    $("resCustoTotal").textContent = "Custo total: " + brl(custoTotal);
+    $("resCustoDetalhe").textContent = linhaCustoDetalhe;
+    $("resLucro").textContent = linhaLucro;
+    $("resMargemAlvo").textContent = linhaMargemAlvo;
+    $("stickyNumero").textContent = kg(massaTotal / 1000);
+
+    ultimoResultado = {
+      comp: comp, larg: larg, prof: prof,
+      massaTotal: massaTotal, resina: resina, endurecedor: endurecedor, p: p,
+      nCamadas: nCamadas, horas: horas, linhaCamadas: linhaCamadas,
+      custoTotal: custoTotal, linhaCustoDetalhe: linhaCustoDetalhe,
+      custoResina: custoResina, custoMadeira: custoMadeira, extrasTotal: extrasTotal, custoMaoDeObra: custoMaoDeObra,
+      precoVenda: precoVenda, lucro: lucro, margemPct: margemPct,
+      margemAlvoPct: margemAlvoPct, precoParaMargemAlvo: precoParaMargemAlvo
+    };
+  }
+
+  /* ============================================================
+     Texto pro WhatsApp
+     ============================================================ */
+  function montarTextoWhatsApp(){
+    var r = ultimoResultado;
+    if(!r) return "";
+    var linhas = [];
+    linhas.push("ORÇAMENTO - MESA DE RESINA EPÓXI");
+    linhas.push("Peça: " + r.comp + " x " + r.larg + " x " + r.prof + " cm");
+    linhas.push("");
+    linhas.push("Comprar: " + kg(r.massaTotal / 1000) + " de resina");
+    linhas.push("Misturar: " + kg(r.resina / 1000) + " de resina + " + kg(r.endurecedor / 1000) + " de endurecedor (proporção 100:" + r.p + ", em peso)");
+    linhas.push("");
+    linhas.push(r.linhaCamadas);
+    linhas.push("");
+    linhas.push("Custo total: " + brl(r.custoTotal));
+    linhas.push(r.linhaCustoDetalhe);
+    linhas.push("");
+    if(r.precoVenda > 0){
+      linhas.push("Vendendo por " + brl(r.precoVenda) + ": lucro de " + brl(r.lucro) + " (margem de " + r.margemPct.toFixed(0) + "%)");
+    }
+    linhas.push("Pra " + Math.round(r.margemAlvoPct) + "% de margem, cobrar no mínimo " + brl(r.precoParaMargemAlvo));
+    linhas.push("");
+    linhas.push("Valores sao estimativa. Densidade e rendimento variam por fabricante e temperatura.");
+    return linhas.join("\n");
+  }
+
+  $("btnCopiar").addEventListener("click", function(){
+    var texto = montarTextoWhatsApp();
+    var btn = this;
+    function mostrarCopiado(){
+      var original = btn.dataset.original || btn.textContent;
+      btn.dataset.original = original;
+      btn.textContent = "Copiado!";
+      btn.classList.add("copiado");
+      setTimeout(function(){
+        btn.textContent = original;
+        btn.classList.remove("copiado");
+      }, 2000);
+    }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(texto).then(mostrarCopiado, function(){ copiarFallback(texto, mostrarCopiado); });
+    } else {
+      copiarFallback(texto, mostrarCopiado);
+    }
+  });
+  function copiarFallback(texto, callback){
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    callback();
+  }
+
+  /* ============================================================
+     Sticky bar, teclado, seleção ao focar
+     ============================================================ */
+  $("stickyBtn").addEventListener("click", function(){
+    $("resultadoCompleto").scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+
+  document.addEventListener("focusin", function(e){
+    var el = e.target;
+    if(el.matches && el.matches('input[type="text"], input[type="number"]')){
+      el.select();
+    }
+    if(el.matches && el.matches("input, select, textarea")){
+      document.body.classList.add("teclado-aberto");
+      $("stickyBar").classList.add("escondida");
+      setTimeout(function(){
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 300);
+    }
+  });
+  document.addEventListener("focusout", function(e){
+    var el = e.target;
+    if(el.matches && el.matches("input, select, textarea")){
+      setTimeout(function(){
+        var ativo = document.activeElement;
+        if(!ativo || !(ativo.matches && ativo.matches("input, select, textarea"))){
+          document.body.classList.remove("teclado-aberto");
+          $("stickyBar").classList.remove("escondida");
+        }
+      }, 150);
+    }
+  });
+
+  /* ============================================================
+     localStorage — salva e restaura, com degradação silenciosa
+     ============================================================ */
+  var CHAVE_STORAGE = "calcResinaEstado_v1";
+
+  function valorDe(id){ var el = $(id); return el ? el.value : ""; }
+
+  function salvarEstado(){
+    try{
+      var estado = {
+        comprimento: valorDe("comprimento"),
+        largura: valorDe("largura"),
+        profundidade: valorDe("profundidade"),
+        densidade: valorDe("densidade"),
+        rusticoChecked: $("rusticoCheck").checked,
+        pctRustico: valorDe("pctRustico"),
+        sistema: sistemaSelect.value,
+        pManual: valorDe("pManual"),
+        espManual: valorDe("espManual"),
+        horasManual: valorDe("horasManual"),
+        precoKg: valorDe("precoKg"),
+        custoMadeira: valorDe("custoMadeira"),
+        extras: Array.prototype.map.call(document.querySelectorAll(".extra-row"), function(row){
+          return {
+            nome: row.querySelector(".extra-nome").value,
+            valor: row.querySelector(".extra-valor").value
+          };
+        }),
+        horasTrabalho: valorDe("horasTrabalho"),
+        valorHora: valorDe("valorHora"),
+        precoVenda: valorDe("precoVenda"),
+        margemAlvo: valorDe("margemAlvo")
+      };
+      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estado));
+    }catch(e){ /* localStorage indisponível: segue sem salvar */ }
+  }
+
+  function carregarEstado(){
+    try{
+      var raw = localStorage.getItem(CHAVE_STORAGE);
+      if(!raw) return false;
+      var estado = JSON.parse(raw);
+
+      if(estado.comprimento) $("comprimento").value = estado.comprimento;
+      if(estado.largura) $("largura").value = estado.largura;
+      if(estado.profundidade) $("profundidade").value = estado.profundidade;
+      if(estado.densidade) $("densidade").value = estado.densidade;
+      $("rusticoCheck").checked = !!estado.rusticoChecked;
+      $("pctRusticoWrap").style.display = estado.rusticoChecked ? "block" : "none";
+      if(estado.pctRustico) $("pctRustico").value = estado.pctRustico;
+      if(estado.sistema) sistemaSelect.value = estado.sistema;
+      if(estado.pManual) $("pManual").value = estado.pManual;
+      if(estado.espManual) $("espManual").value = estado.espManual;
+      if(estado.horasManual) $("horasManual").value = estado.horasManual;
+      if(estado.precoKg) $("precoKg").value = estado.precoKg;
+      if(estado.custoMadeira) $("custoMadeira").value = estado.custoMadeira;
+      if(estado.extras && estado.extras.length){
+        extrasList.innerHTML = "";
+        estado.extras.forEach(function(x){
+          extrasList.appendChild(criarLinhaExtra(x.nome, x.valor));
+        });
+      }
+      if(estado.horasTrabalho) $("horasTrabalho").value = estado.horasTrabalho;
+      if(estado.valorHora) $("valorHora").value = estado.valorHora;
+      if(estado.precoVenda) $("precoVenda").value = estado.precoVenda;
+      if(estado.margemAlvo){
+        $("margemAlvo").value = estado.margemAlvo;
+        $("margemAlvoValor").textContent = estado.margemAlvo;
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ============================================================
+     Recalcular ao digitar (delegação de evento)
+     ============================================================ */
+  $("app").addEventListener("input", function(e){
+    if(e.target.id === "margemAlvo") return; // já tratado no listener próprio
+    recalcular();
+    salvarEstado();
+  });
+  $("app").addEventListener("change", function(){
+    recalcular();
+    salvarEstado();
+  });
+
+  /* ============================================================
+     Rodapé com nome do negócio / contato WhatsApp
+     ============================================================ */
+  if(CONFIG.nomeNegocio){
+    $("marcaNegocio").textContent = CONFIG.nomeNegocio;
+  }
+  if(CONFIG.whatsappNumero){
+    var link = document.createElement("a");
+    link.href = "https://wa.me/" + CONFIG.whatsappNumero.replace(/\D/g, "");
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Falar no WhatsApp";
+    $("footerContato").appendChild(link);
+  }
+
+  /* ============================================================
+     Inicialização
+     ============================================================ */
+  inicializarExtras();
+  var restaurou = carregarEstado();
+  atualizarSistemaUI();
+  if(!restaurou){
+    var padraoBtn = atalhosContainer.querySelector('[data-padrao="1"]');
+    if(padraoBtn) padraoBtn.click();
+  } else {
+    recalcular();
+  }
+
+})();
+</script>
+</body>
+</html>
